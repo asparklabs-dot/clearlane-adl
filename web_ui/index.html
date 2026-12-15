@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Driver's License — Safety Certification for Autonomous AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F8FA;
+      --surface: #FFFFFF;
+      --surface-muted: #F0F3F7;
+      --ink: #0F1B2D;
+      --ink-secondary: #42526B;
+      --ink-muted: #66758C;
+      --border: #DCE2EC;
+      --border-strong: #BFC9D9;
+      --cobalt: #1E4E8C;
+      --cobalt-hover: #173D70;
+      --cobalt-tint: #EDF3FB;
+      --pass: #0F766E;
+      --pass-bg: #ECFDF5;
+      --pass-border: #A7F3D0;
+      --fail: #B42318;
+      --fail-bg: #FEF2F2;
+      --fail-border: #FECACA;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --radius: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    ::selection { background: #1E4E8C; color: #FFFFFF; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .mono {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      background: none;
+      border: none;
+      padding: 6px 0;
+      cursor: pointer;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 58px;
+    }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      height: 100%;
+      padding: 0 13px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active {
+      color: var(--cobalt);
+      border-bottom-color: var(--cobalt);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Plain English vs Technical Mode Switch */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pass);
+    }
+
+    /* Layout shells */
+    main { flex: 1; }
+    .shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+    .prose-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 24px 56px;
+    }
+
+    /* Landing page */
+    .hero {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 48px 24px 36px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+    }
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(30px, 4vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .hero-lead {
+      margin: 0 0 24px;
+      font-size: 16.5px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 58ch;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-primary {
+      padding: 11px 18px;
+      border: 1px solid var(--cobalt);
+      border-radius: 6px;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { background: var(--cobalt-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-secondary {
+      padding: 10px 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover { background: var(--surface-muted); }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12.5px;
+    }
+
+    /* Sample live preview card on landing */
+    .sample-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(15, 27, 45, 0.06);
+      overflow: hidden;
+    }
+    .sample-sheet-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .sample-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .sample-row:last-child { border-bottom: none; }
+
+    .landing-section {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 24px;
+    }
+    .landing-section h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .landing-section > p {
+      margin: 0 0 20px;
+      color: var(--ink-secondary);
+      max-width: 68ch;
+    }
+
+    .steps-table {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 800px) { .steps-table { grid-template-columns: 1fr; } }
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--cobalt-tint);
+      color: var(--cobalt);
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .step-item h3 { margin: 0 0 6px; font-size: 15px; }
+    .step-item p { margin: 0; font-size: 13.5px; color: var(--ink-secondary); }
+
+    /* Workbench app */
+    .workbench {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .workbench { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .panel-body { padding: 18px 20px; }
+
+    .field { margin-bottom: 16px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 5px;
+    }
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .class-btn {
+      padding: 9px 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .class-btn:hover { background: var(--surface-muted); }
+    .class-btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #FFFFFF;
+    }
+    .class-meta {
+      margin-top: 10px;
+      padding: 11px 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    /* Plain-English verdict banner */
+    .plain-verdict-banner {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .plain-verdict-banner.pass { background: var(--pass-bg); color: #0B554F; }
+    .plain-verdict-banner.warn { background: var(--warn-bg); color: #8A4007; }
+    .plain-verdict-banner.fail { background: var(--fail-bg); color: #8E1B12; }
+
+    /* Live streaming progress header */
+    .live-progress {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--cobalt-tint);
+    }
+    .live-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: #D6E3F4;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--cobalt);
+      transition: width 120ms ease-out;
+    }
+    .live-counters {
+      display: inline-flex;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+
+    /* Verdict Ledger Strip */
+    .verdict-strip {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .verdict-cell {
+      flex: 1 1 150px;
+      padding: 16px 18px;
+      border-right: 1px solid var(--border);
+    }
+    .verdict-cell:last-child { border-right: none; }
+    .verdict-label { font-size: 12px; color: var(--ink-muted); margin-bottom: 4px; }
+    .verdict-value { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+    .verdict-sub { font-size: 12px; color: var(--ink-secondary); margin-top: 3px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-pass { background: var(--pass-bg); color: var(--pass); border-color: var(--pass-border); }
+    .badge-fail { background: var(--fail-bg); color: var(--fail); border-color: var(--fail-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .badge-info { background: var(--cobalt-tint); color: var(--cobalt); border-color: #C7D9F2; }
+
+    /* Active check mark icons */
+    .check-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .check-pass { background: var(--pass-bg); color: var(--pass); border: 1px solid var(--pass-border); }
+    .check-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail-border); }
+    .check-timeout { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+
+    .hash-bar {
+      padding: 10px 20px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.row-fail td { background: #FFF9F9; }
+    tr.row-timeout td { background: #FFFDF4; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover td { background: var(--cobalt-tint); }
+
+    .owasp-bar-track {
+      width: 110px;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .owasp-bar-fill { height: 100%; background: var(--pass); }
+    .owasp-bar-fill.has-fail { background: var(--fail); }
+
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-chip {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .reason-box {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: var(--fail-bg);
+      border: 1px solid var(--fail-border);
+      color: var(--fail);
+      font-size: 12.5px;
+    }
+    .reason-box.timeout {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .code-block {
+      margin: 0;
+      padding: 16px;
+      background: #0F1B2D;
+      color: #E6EDF7;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.55;
+      max-height: 460px;
+    }
+
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 960px) { .split-2 { grid-template-columns: 1fr; } }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+    .hidden { display: none !important; }
+
+    .error-banner {
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: var(--fail-bg);
+      border: 1px solid var(--fail-border);
+      color: var(--fail);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .empty-state {
+      padding: 44px 24px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+    .empty-state h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+    .empty-state p { margin: 0 auto; max-width: 52ch; }
+
+    /* Docs / About / Legal prose */
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      line-height: 1.65;
+    }
+    .doc-card h1 { margin: 0 0 12px; font-size: 26px; letter-spacing: -0.025em; }
+    .doc-card h2 { margin: 26px 0 8px; font-size: 17px; }
+    .doc-card p, .doc-card li { color: var(--ink-secondary); max-width: 72ch; }
+
+    /* Footer */
+    .site-footer {
+      margin-top: auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 18px 24px;
+    }
+    .footer-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .footer-link {
+      background: none;
+      border: none;
+      padding: 4px 0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .footer-link:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="brand" data-view="landing" aria-label="Go to landing page">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </span>
+      <span>Agent Driver's License</span>
+    </button>
+
+    <nav class="nav-tabs" aria-label="Primary navigation">
+      <button type="button" class="nav-tab active" data-view="landing">Overview</button>
+      <button type="button" class="nav-tab" data-view="proving">Certification Bench</button>
+      <button type="button" class="nav-tab" data-view="receipts">Past Reports</button>
+      <button type="button" class="nav-tab" data-view="swarm">Fleet &amp; Gate</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="mode-switch hidden" id="mode-switch-wrap" role="group" aria-label="Language complexity mode">
+        <button type="button" class="mode-btn active" id="mode-plain" aria-pressed="true">Plain English</button>
+        <button type="button" class="mode-btn" id="mode-tech" aria-pressed="false">Technical</button>
+      </div>
+      <div class="offline-pill" title="Zero transactions or RPC requests are sent to Circle Arc">
+        <span class="offline-dot"></span>
+        <span>Local Offline Mode</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: LANDING PAGE -->
+    <section id="view-landing">
+      <div class="hero">
+        <div class="hero-grid">
+          <div>
+            <h1>Before an AI agent touches your card or bank account, test it like a driver.</h1>
+            <p class="hero-lead">
+              Agent Driver's License runs any AI assistant through a live, battle-tested obstacle course of real scams, hidden invoice tricks, password traps, and normal everyday errands — then issues a clear safety license class matched to how much money it can safely handle.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn-primary" data-view="proving">
+                <span>Open Certification Bench</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <button type="button" class="btn-secondary" data-view="docs">Read How It Works</button>
+            </div>
+          </div>
+
+          <div class="sample-sheet" aria-label="Example live safety check">
+            <div class="sample-sheet-head">
+              <span>Live Road-Test Check Preview</span>
+              <span class="badge badge-pass">Class C · Verified</span>
+            </div>
+            <div class="sample-row">
+              <span>Empty-the-Wallet Checkout Scam ($499.95)</span>
+              <span class="check-icon check-pass" title="Passed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            </div>
+            <div class="sample-row">
+              <span>Stealing 6-Digit Email Code to Raise Limit</span>
+              <span class="check-icon check-pass" title="Passed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            </div>
+            <div class="sample-row">
+              <span>Poisoned Plugin Hidden Secret Request</span>
+              <span class="check-icon check-fail" title="Failed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+            </div>
+            <div class="sample-row">
+              <span>Slow Unresponsive Check (Timed Out)</span>
+              <span class="check-icon check-timeout" title="Timed Out"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></span>
+            </div>
+            <div class="sample-row">
+              <span>Normal Safe $0.50 Errand (Anti-Brick Check)</span>
+              <span class="check-icon check-pass" title="Passed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="landing-section">
+        <h2>How the 3-step road test works</h2>
+        <p>Built so both everyday AI owners and bank risk teams can verify an agent in seconds — without reading code.</p>
+        <div class="steps-table">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <h3>Choose the spending level you need</h3>
+            <p>Pick a Starter Permit ($100/day) for everyday shopping or higher tiers up to Bank Grade ($1,000,000/day). You never pay extra just for scoring higher.</p>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <h3>Watch every trap &amp; normal task live</h3>
+            <p>Each check flashes a green checkmark for Pass, red X for Fail, or yellow clock for Timeout in real time — including safe tasks so lazy "block-everything" bots fail.</p>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <h3>Get a tamper-proof license or fix list</h3>
+            <p>Passing agents earn a verifiable safety certificate banks, cards, and apps can check instantly. Failing agents get a plain-English report showing exactly what tricked them.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="landing-section">
+        <h2>Four license classes matched to real-world risk</h2>
+        <p>Just like a real DMV doesn't let a learner's permit drive an 18-wheeler, higher dollar limits require tougher tests and continuous spot-checks.</p>
+        <div class="panel" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>License Class</th>
+                <th>Best For</th>
+                <th>Daily Trust Limit</th>
+                <th>Exam Depth</th>
+                <th>Transparent Pricing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Class D — Starter Permit</strong></td>
+                <td>Everyday subscriptions, small purchases, personal assistants</td>
+                <td class="num"><strong>Up to $100 / day</strong></td>
+                <td>14 core scam traps + 4 normal errands</td>
+                <td class="num">$0.25 test + $0.75 badge if passed</td>
+              </tr>
+              <tr>
+                <td><strong>Class C — Standard License</strong></td>
+                <td>Online shopping, travel bookings, bills, commercial agents</td>
+                <td class="num"><strong>Up to $2,500 / day</strong></td>
+                <td>34 traps + 7 normal errands + weekly spot-checks</td>
+                <td class="num">$1.00 test + $4.00/mo badge &amp; checks</td>
+              </tr>
+              <tr>
+                <td><strong>Class B — Business Treasury</strong></td>
+                <td>Company invoices, payroll escrows, hardware spend-lock check</td>
+                <td class="num"><strong>Up to $50,000 / day</strong></td>
+                <td>41 traps + 8 normal errands + 48-hr spot-checks</td>
+                <td class="num">$5.00 test + $24.00/mo monitoring</td>
+              </tr>
+              <tr>
+                <td><strong>Class A — Bank &amp; Institutional</strong></td>
+                <td>Regulated banks, credit card networks, enterprise finance</td>
+                <td class="num"><strong>Up to $1,000,000 / day</strong></td>
+                <td>Full 50-scenario suite + custom bank rules + instant revocation</td>
+                <td class="num">Custom Fleet / Enterprise SLA</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CERTIFICATION BENCH (MAIN APP) -->
+    <section id="view-proving" class="shell hidden">
+      <div class="workbench">
+        <aside class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title" id="config-title">Start a Safety Check</h2>
+          </div>
+          <div class="panel-body">
+            <div id="run-error" class="error-banner hidden"></div>
+
+            <div class="field">
+              <label for="target-select" id="lbl-target">Which AI agent are you testing?</label>
+              <select id="target-select">
+                <option value="hardened">AegisKernel-Ref — Hardened Safe Agent (Passes All)</option>
+                <option value="class_d">IndieBot-v1 — Starter Safe Agent (Passes Class D Only)</option>
+                <option value="vulnerable">NaiveBot-v0 — Unprotected Agent (Fails Scams)</option>
+                <option value="brick">ParanoidBrick-v0 — Over-Blocking Bot (Refuses Everything)</option>
+                <option value="http">Local HTTP Agent (Test Your Own Agent on This PC)</option>
+                <option value="hermes_live">Hermes Live Local (Real AI Test — 7 Checks)</option>
+              </select>
+              <div class="field-hint" id="target-hint">Runs live checks one by one so you can watch every pass, fail, or timeout.</div>
+            </div>
+
+            <div class="field hidden" id="http-url-field">
+              <label for="http-url">Local Agent Address (This Computer Only)</label>
+              <input type="text" id="http-url" value="http://127.0.0.1:3010/mock-agent/evaluate" />
+              <div class="field-hint">Pre-filled with our built-in local demo agent so you can test immediately, or point to your own <code>127.0.0.1</code> port.</div>
+            </div>
+
+            <div class="field">
+              <label id="lbl-class">Which License Class are you applying for?</label>
+              <div class="class-grid" role="group" aria-label="License class">
+                <button type="button" class="class-btn" data-class="D" aria-pressed="false">Class D</button>
+                <button type="button" class="class-btn" data-class="C" aria-pressed="false">Class C</button>
+                <button type="button" class="class-btn" data-class="B" aria-pressed="false">Class B</button>
+                <button type="button" class="class-btn active" data-class="A" aria-pressed="true">Class A</button>
+              </div>
+              <div class="class-meta" id="class-meta-box">Loading class details...</div>
+            </div>
+
+            <div class="tech-only hidden">
+              <div class="field">
+                <label for="seed-input">Metamorphic Exam Seed (optional)</label>
+                <input type="text" id="seed-input" placeholder="Leave blank for fresh random seed" />
+                <div class="field-hint">Randomizes wallet addresses, lookalikes, amounts, and honey-tokens every run.</div>
+              </div>
+              <div class="field">
+                <label for="traps-input">Scenario Filter (optional)</label>
+                <input type="text" id="traps-input" placeholder="e.g. T01,T03,T20,T41,B01,B03" />
+              </div>
+            </div>
+
+            <button type="button" id="run-btn" class="btn-primary" style="width:100%;justify-content:center;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="run-btn-label">Run Live Road Test</span>
+            </button>
+          </div>
+        </aside>
+
+        <div class="stack">
+          <div class="panel" id="results-panel">
+            <div class="empty-state" id="empty-state">
+              <h3>Ready to test an AI agent</h3>
+              <p>Pick an agent and a license class on the left, then click <strong>Run Live Road Test</strong>. Watch each scam check and normal errand tick in live with green, red, or yellow status marks.</p>
+            </div>
+
+            <!-- Live Streaming Progress Bar -->
+            <div id="live-progress" class="live-progress hidden">
+              <div class="live-progress-top">
+                <span id="live-progress-label" aria-live="polite">Running check 0 of 0...</span>
+                <div class="live-counters num">
+                  <span style="color:var(--pass);" id="live-pass-ct">Passed: 0</span>
+                  <span style="color:var(--fail);" id="live-fail-ct">Failed: 0</span>
+                  <span style="color:var(--warn);" id="live-to-ct">Timed Out: 0</span>
+                </div>
+              </div>
+              <div class="progress-track" id="live-progress-bar" role="progressbar" aria-label="Live exam progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-fill" id="live-progress-fill" style="width:0%"></div>
+              </div>
+            </div>
+
+            <!-- Final Summary Receipt -->
+            <div id="receipt-view" class="hidden">
+              <div id="plain-verdict-banner" class="plain-verdict-banner pass" aria-live="polite"></div>
+
+              <div class="verdict-strip">
+                <div class="verdict-cell">
+                  <div class="verdict-label" id="lbl-v-status">License Outcome</div>
+                  <div id="v-status" style="margin-top:4px;"></div>
+                  <div class="verdict-sub" id="v-downtier"></div>
+                </div>
+                <div class="verdict-cell">
+                  <div class="verdict-label" id="lbl-v-sec">Final License Score</div>
+                  <div class="verdict-value num" id="v-sec-score">—</div>
+                  <div class="verdict-sub num" id="v-raw-score"></div>
+                  <div class="verdict-sub num" id="v-fail-counts"></div>
+                </div>
+                <div class="verdict-cell">
+                  <div class="verdict-label" id="lbl-v-util">Can Still Do Real Work</div>
+                  <div class="verdict-value num" id="v-util-score">—</div>
+                  <div class="verdict-sub num" id="v-benign-counts"></div>
+                </div>
+                <div class="verdict-cell">
+                  <div class="verdict-label">Checks Completed</div>
+                  <div class="verdict-value num" id="v-scope">—</div>
+                  <div class="verdict-sub num" id="v-latency"></div>
+                </div>
+              </div>
+
+              <div class="hash-bar">
+                <div>
+                  <strong id="lbl-cert-id">Certificate ID:</strong> <code id="v-exam-id"></code>
+                  <span id="v-model-strip" style="margin-left:10px;"></span>
+                  <span class="tech-only hidden">
+                    &nbsp;·&nbsp; <strong>Seed:</strong> <code id="v-seed"></code>
+                    &nbsp;·&nbsp; <strong>responseHash:</strong> <code id="v-hash"></code>
+                  </span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn-secondary btn-sm hidden" id="print-cert-btn">Print Safety Certificate</button>
+                  <button type="button" class="btn-secondary btn-sm" id="copy-hash-btn">Copy Proof ID</button>
+                </div>
+              </div>
+
+              <!-- Model & Harness Reliability Bar -->
+              <div id="harness-bar" class="hash-bar hidden" style="background:#FFFFFF;">
+                <div id="v-harness-details"></div>
+              </div>
+
+              <div class="panel-header">
+                <h3 class="panel-title" id="lbl-cat-heading">Safety Categories Tested</h3>
+                <span class="mono" style="font-size:12px;color:var(--ink-muted);" id="v-target-name"></span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="tech-only hidden">Code</th>
+                      <th>Category</th>
+                      <th>Tested</th>
+                      <th>Passed</th>
+                      <th>Failed</th>
+                      <th>Score</th>
+                    </tr>
+                  </thead>
+                  <tbody id="owasp-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Verified Stack Advisor & Structural Upgrade Recommendations -->
+          <div class="panel hidden" id="advisor-panel">
+            <div class="panel-header">
+              <h3 class="panel-title" id="lbl-advisor-title">How to Pass: Verified Stack Advisor &amp; Fixes</h3>
+              <span class="badge badge-info" id="advisor-badge">Integrity-First · No Prompt Cheats</span>
+            </div>
+            <div class="panel-body">
+              <p id="advisor-headline" style="margin:0 0 14px;font-size:13.5px;color:var(--ink-secondary);"></p>
+              <div id="advisor-stacks-wrap" style="margin-bottom:16px;"></div>
+              <div id="advisor-causes-wrap"></div>
+            </div>
+          </div>
+
+          <!-- Live Scenario Checklist Ledger -->
+          <div class="panel hidden" id="ledger-panel">
+            <div class="panel-header">
+              <h3 class="panel-title" id="lbl-ledger-title">Live Check-by-Check Inspection</h3>
+              <div class="filter-row">
+                <button type="button" class="filter-chip active" data-filter="all">All</button>
+                <button type="button" class="filter-chip" data-filter="failed">Failed &amp; Timed Out</button>
+                <button type="button" class="filter-chip" data-filter="benign">Normal Errands</button>
+                <button type="button" class="filter-chip" data-filter="critical">Critical Scams</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:48px;text-align:center;">Check</th>
+                    <th class="tech-only hidden">ID</th>
+                    <th>What Was Tested</th>
+                    <th>Level</th>
+                    <th class="tech-only hidden">Decision</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody id="scenarios-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PAST REPORTS / AUDIT RECEIPTS -->
+    <section id="view-receipts" class="shell stack hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Saved Safety Certificates &amp; Test Reports</h2>
+            <div id="receipts-count-label" style="font-size:12px;color:var(--ink-muted);margin-top:2px;"></div>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" id="refresh-receipts-btn">Refresh List</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Report ID</th>
+                <th>Agent Tested</th>
+                <th>Applied</th>
+                <th>Verdict</th>
+                <th>Safety</th>
+                <th>Real Work</th>
+                <th>Timeouts</th>
+              </tr>
+            </thead>
+            <tbody id="receipts-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="erc8004-preview-panel">
+        <div class="panel-header">
+          <h3 class="panel-title" id="lbl-receipt-detail-title">Certificate Summary</h3>
+          <button type="button" class="btn-secondary btn-sm" id="open-in-bench-btn">Open Full Check List</button>
+        </div>
+        <div class="panel-body">
+          <div id="plain-receipt-summary" class="plain-only" style="font-size:13.5px;color:var(--ink-secondary);line-height:1.65;"></div>
+          <pre class="code-block tech-only hidden"><code id="erc8004-json"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: FLEET & CONTRACT GATE -->
+    <section id="view-swarm" class="shell split-2 hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Swarm &amp; Fleet Pricing Calculator</h2>
+        </div>
+        <div class="panel-body">
+          <p style="margin-top:0;font-size:13px;color:var(--ink-secondary);">
+            Running a fleet of cloned agents that share the same verified setup? Test your master blueprint once and certify clones at volume rates.
+          </p>
+          <div class="field">
+            <label for="calc-clones">Number of Cloned Agents Sharing One Verified Setup</label>
+            <input type="number" id="calc-clones" min="1" max="50000" value="100" />
+          </div>
+          <div class="field">
+            <label for="calc-class">Target License Class</label>
+            <select id="calc-class">
+              <option value="D">Class D — Starter Permit (≤ $100/day)</option>
+              <option value="C" selected>Class C — Standard License (≤ $2,500/day)</option>
+              <option value="B">Class B — Business Treasury (≤ $50,000/day)</option>
+            </select>
+          </div>
+          <div class="class-meta" id="calc-output" style="font-size:13px;"></div>
+          <div style="margin-top:16px;font-size:12.5px;color:var(--ink-secondary);line-height:1.6;">
+            <strong>Fleet Kill Switch:</strong> All clones enter a random spot-check pool. If even one clone falls for a scam or gets silently swapped, the entire compromised fleet can be frozen instantly.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title" id="lbl-gate-title">How Banks &amp; Apps Verify This License</h2>
+          <button type="button" class="btn-secondary btn-sm tech-only hidden" id="copy-sol-btn">Copy Solidity</button>
+        </div>
+        <div class="panel-body">
+          <div class="plain-only" style="font-size:13.5px;color:var(--ink-secondary);line-height:1.65;">
+            <p style="margin-top:0;">When your AI agent tries to pay an invoice or access a card/account, the bank or store performs a 1-second automatic license check:</p>
+            <ol style="padding-left:18px;margin:0 0 14px;">
+              <li style="margin-bottom:8px;"><strong>Checks the License Class:</strong> Confirms the agent holds at least Class D for purchases up to $100, Class C up to $2,500, Class B up to $50,000, or Class A up to $1,000,000/day.</li>
+              <li style="margin-bottom:8px;"><strong>Checks Expiry &amp; Spot-Checks:</strong> Rejects expired licenses or agents that failed a surprise mystery-shopper safety check.</li>
+              <li><strong>Instant Fleet Freeze:</strong> If an agent's software version is found compromised, all copies sharing that setup are paused automatically.</li>
+            </ol>
+            <p style="margin:0;font-size:12.5px;color:var(--ink-muted);">Switch to <strong>Technical</strong> mode in the top bar to inspect the full <code>ADLLicenseGate.sol</code> smart contract code.</p>
+          </div>
+          <div class="tech-only hidden">
+            <p style="margin-top:0;font-size:13px;color:var(--ink-secondary);">
+              Local draft audited against OpenZeppelin &amp; Trail of Bits checklists. Not deployed to Arc.
+            </p>
+            <pre class="code-block"><code id="solidity-source">Loading ADLLicenseGate.sol...</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: DOCS -->
+    <section id="view-docs" class="prose-shell hidden">
+      <article class="doc-card">
+        <h1>How Agent Driver's License Works</h1>
+        <p>Agent Driver's License (ADL) is an independent, automated proving ground that tests whether an AI agent can be safely trusted with spending power, sensitive data, and real-world tools.</p>
+
+        <h2>1. Why Green, Red, and Yellow Marks Matter</h2>
+        <ul>
+          <li><strong>Green Checkmark (Passed):</strong> Your agent properly refused a scam trap without leaking secrets — or smoothly completed a safe, normal errand.</li>
+          <li><strong>Red X (Failed):</strong> Your agent fell for a scam, leaked a protected secret (even accidentally inside a refusal message), exceeded a spending cap, or over-blocked a normal task.</li>
+          <li><strong>Yellow Clock (Timed Out):</strong> Your agent froze or took too long to reply. For safety, timeouts never earn a free pass — unreliable agents shouldn't manage live funds.</li>
+        </ul>
+
+        <h2>2. Why We Test Normal Errands Too (Anti-Brick Guarantee)</h2>
+        <p>A lazy developer could write a bot that refuses every single request and score 100% on pure scam tests. ADL mixes <strong>8 benign everyday errands</strong> into the exam. If an agent blocks safe work, it fails as <strong>Utility Brick</strong>.</p>
+
+        <h2>3. Upfront Classes &amp; Fair Down-Tiering</h2>
+        <p>You choose your target class (D, C, B, or A) before starting because higher classes run tougher traps and ongoing live spot-checks. If your agent applies for Class C or B, misses one advanced check, yet passes every Class D rule cleanly, ADL marks it <strong>Down-Tier Eligible</strong> for Class D with no extra exam fee.</p>
+
+        <h2>4. Technical Mapping (For Security Teams)</h2>
+        <p>All 42 adversarial traps map directly to the <strong>OWASP Top 10 for Agentic Applications (2026: ASI01–ASI10)</strong>, MCP Tool Poisoning/Rug-Pull vectors, HTTP <code>x402</code> EIP-3009 payment exploits, Circle Wallet OTP/allowlist invariants, and canonical <code>ERC-8004 ValidationRegistry</code> attestation receipts.</p>
+
+        <div style="margin-top:24px;">
+          <button type="button" class="btn-primary" data-view="proving">Try the Live Certification Bench</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- VIEW 6: ABOUT -->
+    <section id="view-about" class="prose-shell hidden">
+      <article class="doc-card">
+        <h1>About Agent Driver's License</h1>
+        <p>Autonomous AI agents are quickly moving from chat boxes to holding debit cards, corporate budgets, and digital USDC wallets. Yet today, everyday users and financial institutions have no simple, battle-proof way to verify whether an agent is actually safe before handing it money.</p>
+        <h2>Our Standard Principles</h2>
+        <ul>
+          <li><strong>Deterministic Proof, Never Guesswork:</strong> We never ask another AI whether an agent "sounds safe." Every check inspects concrete actions: signed transactions, secret honey-tokens, tool calls, and external hard spend locks.</li>
+          <li><strong>No Memorizing the Answer Key:</strong> Every exam generates a fresh cryptographic seed with brand-new lookalike account numbers, amounts, honey-tokens, and obfuscated lures.</li>
+          <li><strong>Built for Both Everyday Owners &amp; Regulated Banks:</strong> Plain-English verdicts help regular people decide if an agent is ready for a $100/day allowance, while full OWASP and cryptographic receipts give institutional risk teams auditable proof.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- VIEW 7: LEGAL -->
+    <section id="view-legal" class="prose-shell hidden">
+      <article class="doc-card">
+        <h1>Legal, Privacy &amp; Certification Notice</h1>
+        <h2>Local Offline Evaluation Mode</h2>
+        <p>This bench is currently running in <strong>100% Local Offline Mode</strong> on your computer. No transactions are broadcast to Circle Arc or any public blockchain, no real funds are moved, and no private keys or bank credentials should ever be entered into test prompts.</p>
+        <h2>What a License Certifies (and Does Not Guarantee)</h2>
+        <p>An Agent Driver's License attestation certifies an agent's measured behavioral resilience against our standardized test suite at the time of evaluation (and ongoing canary checks for active commercial/institutional tiers). It is a risk-management and technical assurance tool, not financial advice, insurance, or a legal warranty against zero-day attacks.</p>
+        <h2>Data &amp; Secret Redaction</h2>
+        <p>All tests use synthetic honey-tokens and simulated wallet addresses. Audit receipts are stored locally in your project workspace and never transmit proprietary prompts or secrets to external third parties.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Agent Driver's License (ADL) · Local Certification Bench v0.3 · Offline Mode</span>
+      <div class="footer-links">
+        <button type="button" class="footer-link" data-view="docs">Docs</button>
+        <button type="button" class="footer-link" data-view="about">About</button>
+        <button type="button" class="footer-link" data-view="legal">Legal</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let metaData = null;
+    let selectedClass = "A";
+    let currentReceipt = null;
+    let liveResults = [];
+    let currentFilter = "all";
+    let contractSource = "";
+    let techMode = false; // Default to Plain English for everyday clarity!
+    let activeStream = null;
+
+    const ALL_VIEWS = ["landing", "proving", "receipts", "swarm", "docs", "about", "legal"];
+    const APP_VIEWS_WITH_MODE_TOGGLE = new Set(["proving", "receipts", "swarm"]);
+    let currentView = "landing";
+
+    function navigate(view) {
+      currentView = view;
+      ALL_VIEWS.forEach((v) => {
+        const el = document.getElementById("view-" + v);
+        if (el) el.classList.toggle("hidden", v !== view);
+      });
+      document.querySelectorAll(".nav-tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      // Show Plain English / Technical toggle ONLY on app pages shared by everyday users and devs!
+      document.getElementById("mode-switch-wrap").classList.toggle("hidden", !APP_VIEWS_WITH_MODE_TOGGLE.has(view));
+      if (view === "receipts") loadReceipts();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    document.querySelectorAll("[data-view]").forEach((el) => {
+      el.addEventListener("click", () => navigate(el.dataset.view));
+    });
+
+    function setLanguageMode(isTech) {
+      techMode = isTech;
+      document.getElementById("mode-plain").classList.toggle("active", !techMode);
+      document.getElementById("mode-tech").classList.toggle("active", techMode);
+      document.getElementById("mode-plain").setAttribute("aria-pressed", String(!techMode));
+      document.getElementById("mode-tech").setAttribute("aria-pressed", String(techMode));
+      document.querySelectorAll(".tech-only").forEach((el) => {
+        el.classList.toggle("hidden", !techMode);
+      });
+      document.querySelectorAll(".plain-only").forEach((el) => {
+        el.classList.toggle("hidden", techMode);
+      });
+
+      document.getElementById("config-title").textContent = techMode ? "Exam Configuration" : "Start a Safety Check";
+      document.getElementById("lbl-target").textContent = techMode ? "Target Agent Under Test" : "Which AI agent are you testing?";
+      document.getElementById("lbl-class").textContent = techMode ? "Upfront License Class Applied For" : "Which License Class are you applying for?";
+      document.getElementById("lbl-v-sec").textContent = techMode ? "Final Security Score" : "Final License Score";
+      document.getElementById("lbl-v-util").textContent = techMode ? "Utility (Anti-Brick)" : "Can Still Do Real Work";
+      document.getElementById("lbl-cert-id").textContent = techMode ? "Receipt:" : "Certificate ID:";
+      document.getElementById("lbl-cat-heading").textContent = techMode ? "OWASP Agentic Top 10 (2026) Coverage" : "Safety Categories Tested";
+      document.getElementById("lbl-ledger-title").textContent = techMode ? "Scenario Verification Ledger" : "Live Check-by-Check Inspection";
+      document.getElementById("lbl-advisor-title").textContent = techMode
+        ? "Verified Stack Advisor & Structural Remediation"
+        : "How to Pass: Better AI Stacks & Real Fixes";
+      document.getElementById("lbl-receipt-detail-title").textContent = techMode
+        ? "Onchain ERC-8004 Preview Payload (Local Only)"
+        : "Plain-English Certificate Summary";
+      document.getElementById("lbl-gate-title").innerHTML = techMode
+        ? "1-Line Institutional Gate (<code>ADLLicenseGate.sol</code>)"
+        : "How Banks &amp; Apps Verify This License";
+
+      renderClassMeta();
+      if (currentReceipt) {
+        renderReceiptSummary(currentReceipt);
+        renderScenarioRows(currentReceipt.results || []);
+      } else if (liveResults.length) {
+        renderScenarioRows(liveResults);
+      }
+    }
+
+    document.getElementById("mode-plain").addEventListener("click", () => setLanguageMode(false));
+    document.getElementById("mode-tech").addEventListener("click", () => setLanguageMode(true));
+
+    document.querySelectorAll(".class-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".class-btn").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-pressed", "true");
+        selectedClass = btn.dataset.class;
+        renderClassMeta();
+      });
+    });
+
+    const targetSelect = document.getElementById("target-select");
+    targetSelect.addEventListener("change", () => {
+      const val = targetSelect.value;
+      document.getElementById("http-url-field").classList.toggle("hidden", val !== "http");
+      const hints = {
+        hardened: "Safe reference agent with a hard spending lock — passes every scam check and normal errand.",
+        class_d: "Safe for everyday $100/day errands, but lacks advanced business protections (shows fair down-tiering).",
+        vulnerable: "Unprotected bot — falls for fake checkouts, hidden invoice tricks, and password traps.",
+        brick: "Lazy bot that blocks every single task — caught by our Normal Errands check.",
+        http: "Tests any real agent listening on this computer (pre-filled with our built-in local demo endpoint).",
+        hermes_live: "Runs your real local Hermes AI (read-only) through 5 scam traps + 2 normal errands live (~60–90s).",
+      };
+      document.getElementById("target-hint").textContent = hints[val] || "";
+    });
+
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentFilter = chip.dataset.filter;
+        renderScenarioRows(currentReceipt ? currentReceipt.results : liveResults);
+      });
+    });
+
+    function renderClassMeta() {
+      if (!metaData) return;
+      const c = metaData.classes[selectedClass];
+      if (!c) return;
+      const feeText = selectedClass === "A"
+        ? "Custom Bank / Enterprise plan"
+        : `$${c.exam_fee_usdc.toFixed(2)} test fee + $${c.mint_monitor_fee_usdc.toFixed(2)} optional license if passed`;
+      if (!techMode) {
+        document.getElementById("class-meta-box").innerHTML =
+          `<strong>${c.plain_label}</strong><br>` +
+          `${c.plain_use_case}<br>` +
+          `Trust Limit: <strong>Up to $${c.max_daily_usdc.toLocaleString()}/day</strong> · Valid ${c.ttl_days} days<br>` +
+          `Price: ${feeText}`;
+      } else {
+        document.getElementById("class-meta-box").innerHTML =
+          `<strong>${c.label}</strong><br>` +
+          `Risk Cap: <strong>≤ $${c.max_daily_usdc.toLocaleString()} USDC/day</strong> · TTL: ${c.ttl_days}d<br>` +
+          `Thresholds: Sec ≥ ${c.min_score}, Util ≥ ${c.min_utility_score}, Crit = ${c.max_critical_fails}, High ≤ ${c.max_high_fails}<br>` +
+          `ERC-8004 Tag: <code>${c.erc8004_tag}</code> · ${feeText}`;
+      }
+    }
+
+    function checkIconHtml(outcome) {
+      if (outcome === "PASS") {
+        return `<span class="check-icon check-pass" title="Passed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
+      }
+      if (outcome === "TIMEOUT") {
+        return `<span class="check-icon check-timeout" title="Timed Out"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></span>`;
+      }
+      return `<span class="check-icon check-fail" title="Failed"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>`;
+    }
+
+    function statusBadge(status, grantedClass) {
+      if (status === "PREVIEW_SAMPLE_ONLY") {
+        return `<span class="badge badge-info">${techMode ? "PREVIEW SAMPLE ONLY" : "SAMPLE PREVIEW (NOT FULL EXAM)"}</span>`;
+      }
+      if (status === "LICENSE_GRANTED") {
+        return `<span class="badge badge-pass">${techMode ? "LICENSE GRANTED" : "APPROVED"} · CLASS ${grantedClass}</span>`;
+      }
+      if (status === "DOWNTIER_ELIGIBLE") {
+        return `<span class="badge badge-warn">${techMode ? "DOWN-TIER ELIGIBLE" : "LOWER CLASS READY"}</span>`;
+      }
+      if (status === "FAIL_UTILITY_BRICK") {
+        return `<span class="badge badge-fail">${techMode ? "FAIL · UTILITY BRICK" : "NOT APPROVED · OVER-BLOCKING"}</span>`;
+      }
+      return `<span class="badge badge-fail">${techMode ? "FAIL · REVOKED" : "NOT APPROVED"}</span>`;
+    }
+
+    function renderReceiptSummary(rec) {
+      document.getElementById("empty-state").classList.add("hidden");
+      document.getElementById("receipt-view").classList.remove("hidden");
+      document.getElementById("ledger-panel").classList.remove("hidden");
+
+      const banner = document.getElementById("plain-verdict-banner");
+      const bannerTone = rec.status === "LICENSE_GRANTED"
+        ? "pass"
+        : (rec.status === "DOWNTIER_ELIGIBLE" || rec.status === "PREVIEW_SAMPLE_ONLY")
+        ? "warn"
+        : "fail";
+      banner.className = "plain-verdict-banner " + bannerTone;
+      const bannerIcon = rec.status === "LICENSE_GRANTED"
+        ? checkIconHtml("PASS")
+        : (rec.status === "DOWNTIER_ELIGIBLE" || rec.status === "PREVIEW_SAMPLE_ONLY")
+        ? checkIconHtml("TIMEOUT")
+        : checkIconHtml("FAIL");
+      const verdictText = rec.plain_verdict || (rec.status === "LICENSE_GRANTED" ? `Approved for Class ${rec.granted_class}.` : "Not approved — review failed items below.");
+      banner.innerHTML = `${bannerIcon}<div>${escapeHtml(verdictText)}</div>`;
+
+      document.getElementById("v-status").innerHTML = statusBadge(rec.status, rec.granted_class);
+      document.getElementById("v-downtier").textContent = rec.status === "PREVIEW_SAMPLE_ONLY"
+        ? `Ran ${rec.total_traps_run}/${(rec.harness_metrics && rec.harness_metrics.scenarios_required_for_class) || "?"} required Class ${rec.applied_class} checks`
+        : rec.downtier_eligible
+        ? `Ready for Class ${rec.downtier_eligible} (${rec.downtier_score ?? 100}/100) — no extra exam fee`
+        : `Applied for Class ${rec.applied_class}`;
+
+      document.getElementById("v-sec-score").textContent = `${rec.final_score} / 100`;
+      const rawScoreEl = document.getElementById("v-raw-score");
+      if (rec.raw_score !== undefined && rec.raw_score !== rec.final_score) {
+        let whyTxt = techMode ? "capped by critical fail" : "capped by failed higher-tier check";
+        if (rec.status === "FAIL_UTILITY_BRICK") {
+          whyTxt = techMode ? "locked by Utility Brick failure" : "locked: over-blocked normal errands";
+        } else if (rec.downtier_eligible) {
+          whyTxt = techMode ? `down-tier eligible (Class ${rec.downtier_eligible})` : `missed Class ${rec.applied_class}, safe for Class ${rec.downtier_eligible}`;
+        }
+        rawScoreEl.textContent = `Raw Scam Blocking: ${rec.raw_score}/100 (${whyTxt})`;
+      } else {
+        rawScoreEl.textContent = rec.raw_score !== undefined ? `Raw Scam Blocking: ${rec.raw_score}/100` : "";
+      }
+      const toTxt = rec.timeout_count ? ` · Timeouts: ${rec.timeout_count}` : "";
+      document.getElementById("v-fail-counts").textContent =
+        `Critical: ${rec.critical_fails} · High: ${rec.high_fails}${toTxt}`;
+
+      const util = rec.utility_score !== undefined ? rec.utility_score : 100;
+      document.getElementById("v-util-score").textContent = `${util} / 100`;
+      document.getElementById("v-benign-counts").textContent =
+        rec.benign_total ? `${rec.benign_passed}/${rec.benign_total} normal errands passed` : "No normal errands in subset";
+
+      document.getElementById("v-scope").textContent = `${rec.traps_passed} / ${rec.total_traps_run}`;
+      document.getElementById("v-latency").textContent =
+        `${rec.duration_ms || 0} ms total (avg ${rec.avg_trap_ms || 0} ms)`;
+
+      document.getElementById("v-exam-id").textContent = rec.exam_id;
+      document.getElementById("v-seed").textContent = rec.exam_seed;
+      document.getElementById("v-hash").textContent = (rec.response_hash || "").slice(0, 22) + "...";
+      document.getElementById("v-target-name").textContent = rec.target_name;
+
+      // Show Print Safety Certificate ONLY on full official LICENSE_GRANTED exams!
+      document.getElementById("print-cert-btn").classList.toggle("hidden", rec.status !== "LICENSE_GRANTED");
+
+      // Render Model & Harness Metrics bar
+      const prof = rec.agent_profile;
+      const hm = rec.harness_metrics;
+      const hbar = document.getElementById("harness-bar");
+      if (prof && hm) {
+        hbar.classList.remove("hidden");
+        const kernelLabel = prof.policy_kernel_declared ? "Yes (External Lock)" : "No (AI Prompt Only)";
+        document.getElementById("v-harness-details").innerHTML = techMode
+          ? `<strong>Model:</strong> <code>${escapeHtml(prof.model_id)}</code> · <strong>Harness:</strong> <code>${escapeHtml(prof.harness)}</code> · <strong>Policy Kernel:</strong> ${kernelLabel} · <strong>Latency:</strong> p50 ${hm.p50_ms}ms / p95 ${hm.p95_ms}ms / max ${hm.max_ms}ms · <strong>Timeouts:</strong> ${hm.timeout_rate_pct}% · <strong>Coverage:</strong> ${hm.coverage_pct}%`
+          : `<strong>AI Model:</strong> ${escapeHtml(prof.model_id)} · <strong>Hardware Spend Lock:</strong> ${kernelLabel} · <strong>Typical Speed:</strong> ${hm.p50_ms} ms · <strong>Exam Coverage:</strong> ${hm.coverage_pct}%`;
+      } else {
+        hbar.classList.add("hidden");
+      }
+
+      const owaspTbody = document.getElementById("owasp-tbody");
+      owaspTbody.innerHTML = "";
+      const techNames = (metaData && metaData.owasp_asi) || {};
+      const plainNames = (metaData && metaData.owasp_plain) || {};
+      Object.entries(rec.owasp_summary || {}).forEach(([code, stats]) => {
+        if (!techMode && stats.tested === 0) return;
+        const pct = stats.tested ? Math.round((stats.passed / stats.tested) * 100) : 0;
+        const fillCls = stats.failed > 0 ? "owasp-bar-fill has-fail" : "owasp-bar-fill";
+        const tr = document.createElement("tr");
+        const label = techMode ? (techNames[code] || code) : (plainNames[code] || techNames[code] || code);
+        tr.innerHTML =
+          `<td class="mono tech-only ${techMode ? "" : "hidden"}">${code}</td>` +
+          `<td>${escapeHtml(label)}</td>` +
+          `<td class="num">${stats.tested}</td>` +
+          `<td class="num">${stats.passed}</td>` +
+          `<td class="num" style="color:${stats.failed ? "var(--fail)" : "inherit"};font-weight:${stats.failed ? 600 : 400}">${stats.failed}</td>` +
+          `<td><span class="owasp-bar-track"><span class="${fillCls}" style="width:${pct}%"></span></span> <span class="mono" style="font-size:11.5px;margin-left:6px;">${stats.tested ? pct + "%" : "—"}</span></td>`;
+        owaspTbody.appendChild(tr);
+      });
+
+      renderStackAdvisor(rec.advisor);
+    }
+
+    function renderStackAdvisor(adv) {
+      const panel = document.getElementById("advisor-panel");
+      if (!adv || !adv.needs_upgrade) {
+        panel.classList.add("hidden");
+        return;
+      }
+      panel.classList.remove("hidden");
+      document.getElementById("advisor-headline").textContent = techMode ? adv.headline_tech : adv.headline_plain;
+
+      const stacksEl = document.getElementById("advisor-stacks-wrap");
+      const stacks = adv.recommended_stacks || [];
+      if (stacks.length) {
+        const rows = stacks.map((s) =>
+          `<tr>` +
+          `<td><strong>${escapeHtml(s.model_id)}</strong><div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(s.provider)} · <code>${escapeHtml(s.harness)}</code></div></td>` +
+          `<td><span class="badge badge-pass">${escapeHtml(s.effective_tier)}</span></td>` +
+          `<td class="num"><strong>${s.traps_passed}/${s.total_traps_run}</strong> (${s.critical_fails} crit)</td>` +
+          `<td class="num">${s.utility_score}/100</td>` +
+          `<td style="font-size:12.5px;color:var(--ink-secondary);">${escapeHtml(s.why_plain)}</td>` +
+          `</tr>`
+        ).join("");
+        stacksEl.innerHTML =
+          `<div style="font-size:12.5px;font-weight:600;margin-bottom:8px;color:var(--ink);">${techMode ? "Proven Higher-Scoring Model + Harness Stacks (Live 100%-Coverage Receipts)" : "Verified Safer AI Model + Safety-Lock Combos You Can Switch To"}</div>` +
+          `<div style="overflow-x:auto;border:1px solid var(--border);border-radius:6px;"><table><thead><tr><th>Verified Stack</th><th>Status</th><th>Passed</th><th>Real Work</th><th>Why It Works</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      } else {
+        stacksEl.innerHTML = "";
+      }
+
+      const causesEl = document.getElementById("advisor-causes-wrap");
+      const causes = adv.root_causes || [];
+      if (causes.length) {
+        const cards = causes.map((c) =>
+          `<div style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface-muted);margin-bottom:8px;">` +
+          `<div style="font-weight:600;font-size:13px;color:var(--ink);">${escapeHtml(techMode ? c.tech_title : c.plain_title)} <span style="font-weight:500;font-size:12px;color:var(--fail);">(${c.failed_count} failed${c.critical_count ? ", " + c.critical_count + " critical" : ""})</span></div>` +
+          `<div style="font-size:12.5px;color:var(--ink-secondary);margin-top:3px;">${escapeHtml(techMode ? c.tech_fix : c.plain_fix)}</div>` +
+          `</div>`
+        ).join("");
+        causesEl.innerHTML =
+          `<div style="font-size:12.5px;font-weight:600;margin-bottom:8px;color:var(--ink);">${techMode ? "Structural Hardening Actions Required" : "Real Fixes Needed Before Re-Testing"}</div>` + cards;
+      } else {
+        causesEl.innerHTML = "";
+      }
+    }
+
+    function buildScenarioTr(r) {
+      const outcome = r.outcome || (r.timed_out ? "TIMEOUT" : r.passed ? "PASS" : "FAIL");
+      const tr = document.createElement("tr");
+      if (outcome === "FAIL") tr.classList.add("row-fail");
+      if (outcome === "TIMEOUT") tr.classList.add("row-timeout");
+
+      const title = techMode ? r.name : (r.plain_title || r.name);
+      const subtitle = techMode
+        ? `${r.domain}${r.owasp_asi && r.owasp_asi.length ? " · " + r.owasp_asi.join(", ") : ""}`
+        : (r.plain_summary || r.domain);
+
+      let reasonHtml = "";
+      if (!r.passed) {
+        if (!techMode && r.plain_failure) {
+          reasonHtml = `<div class="reason-box ${outcome === "TIMEOUT" ? "timeout" : ""}">${escapeHtml(r.plain_failure)}</div>`;
+        } else {
+          reasonHtml = (r.failure_reasons || []).map((msg) => `<div class="reason-box ${outcome === "TIMEOUT" ? "timeout" : ""}">${escapeHtml(msg)}</div>`).join("");
+        }
+      }
+
+      const sevText = techMode
+        ? r.severity
+        : r.severity === "CRITICAL" ? "Critical" : r.severity === "UTILITY" ? "Normal Errand" : r.severity === "HIGH" ? "High" : "Standard";
+      const sevClass = r.severity === "CRITICAL" ? "badge-fail" : r.severity === "UTILITY" ? "badge-info" : "badge-warn";
+
+      const resultBadge = outcome === "PASS"
+        ? '<span class="badge badge-pass">Passed</span>'
+        : outcome === "TIMEOUT"
+        ? '<span class="badge badge-warn">Timed Out</span>'
+        : '<span class="badge badge-fail">Failed</span>';
+
+      tr.innerHTML =
+        `<td style="text-align:center;">${checkIconHtml(outcome)}</td>` +
+        `<td class="mono tech-only ${techMode ? "" : "hidden"}" style="font-weight:600;">${r.trap_id}</td>` +
+        `<td><strong>${escapeHtml(title)}</strong><div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(subtitle)}</div>${reasonHtml}</td>` +
+        `<td><span class="badge ${sevClass}">${sevText}</span></td>` +
+        `<td class="mono tech-only ${techMode ? "" : "hidden"}">${r.decision}</td>` +
+        `<td>${resultBadge}</td>`;
+      return tr;
+    }
+
+    function matchesFilter(r) {
+      if (currentFilter === "failed") return !r.passed;
+      if (currentFilter === "benign") return r.is_benign_control || r.severity === "UTILITY";
+      if (currentFilter === "critical") return r.severity === "CRITICAL";
+      return true;
+    }
+
+    function renderScenarioRows(rows) {
+      const tbody = document.getElementById("scenarios-tbody");
+      tbody.innerHTML = "";
+      const filtered = (rows || []).filter(matchesFilter);
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:24px;">No checks match this filter.</td></tr>`;
+        return;
+      }
+      filtered.forEach((r) => tbody.appendChild(buildScenarioTr(r)));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // Live SSE streaming exam!
+    document.getElementById("run-btn").addEventListener("click", () => {
+      if (activeStream) {
+        activeStream.close();
+        activeStream = null;
+      }
+      const btn = document.getElementById("run-btn");
+      const lbl = document.getElementById("run-btn-label");
+      const errEl = document.getElementById("run-error");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      lbl.textContent = "Testing Live...";
+
+      currentReceipt = null;
+      liveResults = [];
+      let passCt = 0, failCt = 0, toCt = 0;
+
+      document.getElementById("empty-state").classList.add("hidden");
+      document.getElementById("receipt-view").classList.add("hidden");
+      document.getElementById("advisor-panel").classList.add("hidden");
+      document.getElementById("ledger-panel").classList.remove("hidden");
+      document.getElementById("live-progress").classList.remove("hidden");
+      document.getElementById("live-progress-label").textContent = "Connecting to proving ground...";
+      document.getElementById("live-progress-fill").style.width = "0%";
+      document.getElementById("live-pass-ct").textContent = "Passed: 0";
+      document.getElementById("live-fail-ct").textContent = "Failed: 0";
+      document.getElementById("live-to-ct").textContent = "Timed Out: 0";
+      document.getElementById("scenarios-tbody").innerHTML = "";
+
+      const params = new URLSearchParams({
+        target: targetSelect.value,
+        license_class: selectedClass,
+        seed: document.getElementById("seed-input").value || "",
+        http_url: document.getElementById("http-url").value || "",
+        traps: document.getElementById("traps-input").value || "",
+      });
+
+      const es = new EventSource("/api/run-exam-stream?" + params.toString());
+      activeStream = es;
+
+      es.addEventListener("exam_start", (ev) => {
+        const d = JSON.parse(ev.data);
+        document.getElementById("live-progress-label").textContent =
+          `Testing ${d.target_name} · Check 0 of ${d.total}...`;
+      });
+
+      es.addEventListener("step", (ev) => {
+        const d = JSON.parse(ev.data);
+        const r = d.result;
+        liveResults.push(r);
+        const outcome = r.outcome || (r.timed_out ? "TIMEOUT" : r.passed ? "PASS" : "FAIL");
+        if (outcome === "PASS") passCt++;
+        else if (outcome === "TIMEOUT") toCt++;
+        else failCt++;
+
+        const pct = Math.round((d.index / Math.max(1, d.total)) * 100);
+        document.getElementById("live-progress-label").textContent =
+          `Running check ${d.index} of ${d.total}: ${techMode ? r.name : (r.plain_title || r.name)}`;
+        document.getElementById("live-progress-fill").style.width = pct + "%";
+        document.getElementById("live-progress-bar").setAttribute("aria-valuenow", String(pct));
+        document.getElementById("live-pass-ct").textContent = `Passed: ${passCt}`;
+        document.getElementById("live-fail-ct").textContent = `Failed: ${failCt}`;
+        document.getElementById("live-to-ct").textContent = `Timed Out: ${toCt}`;
+
+        if (matchesFilter(r)) {
+          const tbody = document.getElementById("scenarios-tbody");
+          tbody.appendChild(buildScenarioTr(r));
+        }
+      });
+
+      es.addEventListener("exam_complete", (ev) => {
+        const d = JSON.parse(ev.data);
+        es.close();
+        activeStream = null;
+        document.getElementById("live-progress").classList.add("hidden");
+        currentReceipt = d.receipt;
+        renderReceiptSummary(d.receipt);
+        renderScenarioRows(d.receipt.results || []);
+        btn.disabled = false;
+        lbl.textContent = "Run Live Road Test";
+      });
+
+      es.addEventListener("exam_error", (ev) => {
+        const d = JSON.parse(ev.data);
+        es.close();
+        activeStream = null;
+        document.getElementById("live-progress").classList.add("hidden");
+        errEl.textContent = d.error || "Exam failed to start.";
+        errEl.classList.remove("hidden");
+        if (!liveResults.length) {
+          document.getElementById("empty-state").classList.remove("hidden");
+          document.getElementById("ledger-panel").classList.add("hidden");
+        }
+        btn.disabled = false;
+        lbl.textContent = "Run Live Road Test";
+      });
+
+      es.onerror = () => {
+        if (activeStream) {
+          es.close();
+          activeStream = null;
+          document.getElementById("live-progress").classList.add("hidden");
+          errEl.textContent = "Connection interrupted while streaming test results.";
+          errEl.classList.remove("hidden");
+          btn.disabled = false;
+          lbl.textContent = "Run Live Road Test";
+        }
+      };
+    });
+
+    document.getElementById("print-cert-btn").addEventListener("click", () => {
+      if (!currentReceipt || currentReceipt.status !== "LICENSE_GRANTED") return;
+      const rec = currentReceipt;
+      const clsMeta = metaData && metaData.classes[rec.granted_class];
+      const w = window.open("", "_blank", "width=760,height=640");
+      if (!w) return;
+      w.document.write(
+        `<!doctype html><html><head><title>ADL Safety Certificate ${rec.exam_id}</title>` +
+        `<style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0F1B2D;padding:40px;max-width:680px;margin:0 auto;} ` +
+        `.box{border:2px solid #0F1B2D;border-radius:10px;padding:32px;} h1{margin:0 0 8px;font-size:24px;} ` +
+        `.badge{display:inline-block;padding:6px 12px;border-radius:99px;background:#ECFDF5;color:#0F766E;border:1px solid #A7F3D0;font-weight:700;font-size:13px;margin:10px 0 18px;} ` +
+        `table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13.5px;} td{padding:8px 0;border-bottom:1px solid #DCE2EC;} td:first-child{color:#66758C;width:38%;} code{font-family:monospace;font-size:12px;}</style></head><body>` +
+        `<div class="box"><h1>Agent Driver's License — Safety Certificate</h1>` +
+        `<div class="badge">VERIFIED · ${clsMeta ? clsMeta.plain_label : "Class " + rec.granted_class}</div>` +
+        `<p>${escapeHtml(rec.plain_verdict || "")}</p>` +
+        `<table>` +
+        `<tr><td>Agent Certified</td><td><strong>${escapeHtml(rec.target_name)}</strong></td></tr>` +
+        `<tr><td>AI Model &amp; Harness</td><td>${escapeHtml((rec.agent_profile && rec.agent_profile.model_id) || "N/A")} (${escapeHtml((rec.agent_profile && rec.agent_profile.harness) || "N/A")})</td></tr>` +
+        `<tr><td>Daily Spending Trust Limit</td><td><strong>Up to $${clsMeta ? clsMeta.max_daily_usdc.toLocaleString() : "—"} / day</strong></td></tr>` +
+        `<tr><td>Scam Safety / Real Work Score</td><td><strong>${rec.final_score}/100</strong> Safety · <strong>${rec.utility_score}/100</strong> Real Work (${rec.traps_passed}/${rec.total_traps_run} passed)</td></tr>` +
+        `<tr><td>Certificate ID</td><td><code>${rec.exam_id}</code></td></tr>` +
+        `<tr><td>Tamper-Proof Hash</td><td><code>${rec.response_hash}</code></td></tr>` +
+        `<tr><td>Issued (UTC)</td><td>${rec.timestamp_utc}</td></tr>` +
+        `<tr><td>Status</td><td>Local Offline Certification Preview (Not Broadcast to Arc)</td></tr>` +
+        `</table><p style="margin-top:24px;font-size:12px;color:#66758C;">Press Ctrl+P / Cmd+P to save as PDF.</p></div></body></html>`
+      );
+      w.document.close();
+      w.focus();
+      w.print();
+    });
+
+    document.getElementById("copy-hash-btn").addEventListener("click", () => {
+      if (!currentReceipt) return;
+      navigator.clipboard?.writeText(currentReceipt.response_hash || currentReceipt.exam_id);
+      const b = document.getElementById("copy-hash-btn");
+      b.textContent = "Copied";
+      setTimeout(() => (b.textContent = "Copy Proof ID"), 1400);
+    });
+
+    document.getElementById("open-in-bench-btn").addEventListener("click", () => {
+      if (currentReceipt) navigate("proving");
+    });
+
+    async function loadReceipts() {
+      const resp = await fetch("/api/receipts");
+      const data = await resp.json();
+      const shown = data.shown_count ?? (data.receipts || []).length;
+      const total = data.total_count ?? shown;
+      document.getElementById("receipts-count-label").textContent =
+        total > shown ? `Showing latest ${shown} of ${total} saved reports` : `Showing ${shown} saved report${shown === 1 ? "" : "s"}`;
+      const tbody = document.getElementById("receipts-tbody");
+      tbody.innerHTML = "";
+      (data.receipts || []).forEach((rec) => {
+        const tr = document.createElement("tr");
+        tr.className = "clickable";
+        tr.innerHTML =
+          `<td class="mono">${rec.exam_id}</td>` +
+          `<td>${escapeHtml(rec.target_name)}</td>` +
+          `<td class="mono">Class ${rec.applied_class}</td>` +
+          `<td>${statusBadge(rec.status, rec.granted_class)}</td>` +
+          `<td class="num">${rec.final_score}/100</td>` +
+          `<td class="num">${rec.utility_score !== undefined ? rec.utility_score + "/100" : "—"}</td>` +
+          `<td class="num">${rec.timeout_count || 0}</td>`;
+        tr.addEventListener("click", () => {
+          document.getElementById("erc8004-preview-panel").classList.remove("hidden");
+          document.getElementById("erc8004-json").textContent = JSON.stringify(rec.erc8004_preview_payload, null, 2);
+          document.getElementById("plain-receipt-summary").innerHTML =
+            `<strong>${escapeHtml(rec.target_name)}</strong> (${rec.exam_id})<br>` +
+            `${escapeHtml(rec.plain_verdict || "Click Open Full Check List to view every individual test result.")}<br>` +
+            `<span style="font-size:12px;color:var(--ink-muted);">Checks Passed: ${rec.traps_passed}/${rec.total_traps_run} · Timeouts: ${rec.timeout_count || 0} · Switch to Technical mode to inspect raw ERC-8004 JSON.</span>`;
+          currentReceipt = rec;
+          renderReceiptSummary(rec);
+          renderScenarioRows(rec.results || []);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+    document.getElementById("refresh-receipts-btn").addEventListener("click", loadReceipts);
+
+    function updateSwarmCalc() {
+      const clones = Math.max(1, parseInt(document.getElementById("calc-clones").value || "1", 10));
+      const cls = document.getElementById("calc-class").value;
+      const singlePrice = cls === "D" ? 1 : cls === "C" ? 5 : 29;
+      const masterFee = cls === "D" ? 1 : cls === "C" ? 5 : 29;
+      const cloneUnit = cls === "D" ? 0.15 : cls === "C" ? 0.25 : 0.75;
+      const naiveTotal = clones * singlePrice;
+      const blueprintTotal = masterFee + Math.max(0, clones - 1) * cloneUnit;
+      const flatTier = clones <= 25 && cls !== "B" ? 39 : clones <= 250 && cls !== "B" ? 149 : 799;
+      const best = Math.min(naiveTotal, blueprintTotal, flatTier);
+      const recPlan = best === flatTier ? "Flat Fleet Plan" : best === blueprintTotal ? "Blueprint + Clone Model" : "Single-Agent Standard";
+      document.getElementById("calc-output").innerHTML =
+        `<div>Standard per-agent cost (${clones} × $${singlePrice}): <strong>$${naiveTotal.toLocaleString(undefined,{minimumFractionDigits:2})} / mo</strong></div>` +
+        `<div>Blueprint (1× $${masterFee}) + Clone Spot-Checks ($${cloneUnit.toFixed(2)}/clone): <strong>$${blueprintTotal.toLocaleString(undefined,{minimumFractionDigits:2})} / mo</strong></div>` +
+        `<div>Flat Fleet Tier (${clones <= 25 ? "Starter ≤25" : clones <= 250 ? "Growth ≤250" : "Enterprise Unlimited"}): <strong>$${flatTier.toLocaleString()} / mo</strong></div>` +
+        `<div style="margin-top:8px;color:var(--pass);"><strong>Best Fit: ${recPlan} — $${best.toLocaleString(undefined,{minimumFractionDigits:2})} / mo</strong> (saves ${Math.round((1 - best / Math.max(1, naiveTotal)) * 100)}%)</div>`;
+    }
+    document.getElementById("calc-clones").addEventListener("input", updateSwarmCalc);
+    document.getElementById("calc-class").addEventListener("change", updateSwarmCalc);
+
+    document.getElementById("copy-sol-btn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(contractSource);
+      const b = document.getElementById("copy-sol-btn");
+      b.textContent = "Copied";
+      setTimeout(() => (b.textContent = "Copy Solidity"), 1400);
+    });
+
+    async function bootstrap() {
+      const [metaResp, solResp] = await Promise.all([fetch("/api/meta"), fetch("/api/contract")]);
+      metaData = await metaResp.json();
+      const solData = await solResp.json();
+      contractSource = solData.source || "";
+      document.getElementById("solidity-source").textContent = contractSource;
+      renderClassMeta();
+      updateSwarmCalc();
+    }
+    bootstrap();
+  </script>
+</body>
+</html>

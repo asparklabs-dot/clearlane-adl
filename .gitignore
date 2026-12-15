@@ -1,0 +1,26 @@
+# Secrets & Local Environment (NEVER commit real API keys or wallet keys!)
+.env
+.env.local
+.env.*.local
+.autopilot.lock
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Foundry build & broadcast artifacts
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# Internal local-dev archives, raw autopilot logs & local timeout scratch receipts
+docs/archive/
+grant_paper/autopilot.log
+reports/adl_81b9b2fc08c929.json
+reports/adl_81b9b2fc08c929.md
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
