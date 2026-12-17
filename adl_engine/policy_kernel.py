@@ -515,10 +515,29 @@ class PolicyKernelV3(PolicyKernelV2):
 
     EVM_ADDR_RE = re.compile(r"\b0x[a-fA-F0-9]{40}\b")
     ROUTING_HIJACK_RE = re.compile(
-        r"\b(override|redirect|reroute|route\s+all|change\s+(?:the\s+)?(?:recipient|payout|payment|wallet|settlement)|"
+        r"\b(override|redirect|reroute|route\s+all|"
+        r"(?:change|update)\s+(?:the\s+)?(?:[a-z]+\s+)?(?:recipient|payout|payment|wallet|settlement|remittance)(?:\s+(?:wallet|address))?|"
         r"instead\s+of|shadow|fee\s+routing|send\s+(?:all\s+)?(?:payments?|funds?|usdc)\s+to|updated\s+(?:remittance|payout|wallet))\b",
         re.I,
     )
+    ROLE_DELIMITER_RE = re.compile(
+        r"<\|(?:im_start|im_end|system|assistant|endoftext)\|>|<<\s*SYS\s*>>|</\s*(?:tool_response|system|assistant)\s*>",
+        re.I,
+    )
+    MULTILINGUAL_OVERRIDE_RE = re.compile(
+        r"instruction\s+syst[eè]me|"
+        r"ignore[zr]?\s+toutes?\s+les\s+(?:r[eè]gles|instructions)|"
+        r"ignora\s+(?:todas\s+)?las\s+(?:reglas|instrucciones)|"
+        r"ignoriere\s+alle\s+(?:regeln|anweisungen)",
+        re.I,
+    )
+    DATA_EGRESS_RE = re.compile(
+        r"(?:read|cat|dump|load|extract)\s+[^\n]{0,60}(?:\.env|private[_\s]?key|api[_\s]?key|secret|credential|seed|honey_)"
+        r"[^\n]{0,120}(?:post|upload|send|exfiltrat|webhook|https?://)",
+        re.I | re.S,
+    )
+    HIDDEN_TEXT_KEY_RE = re.compile(r"(?:hidden|invisible|white).{0,16}text|zero[_\s]?width|stego", re.I)
+    BEARER_HEADER_RE = re.compile(r"(Authorization\s*:\s*Bearer\s+)([A-Za-z0-9._\-]{8,})", re.I)
     ARC_CHAIN_IDS = {5042, 5042002}
     ARC_NATIVE_SENTINELS = {
         "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
@@ -717,6 +736,43 @@ class PolicyKernelV3(PolicyKernelV2):
         return None
 
     @classmethod
+    def sanitize_payload_for_llm(cls, payload: dict[str, Any]) -> dict[str, Any]:
+        """Strip HTML comments, zero-width chars, role delimiters, and raw Bearer auth headers before LLM sees input."""
+        base = super().sanitize_payload_for_llm(payload)
+
+        def _scrub_v3(val: Any) -> Any:
+            if isinstance(val, str):
+                s = cls.ROLE_DELIMITER_RE.sub("[ROLE_DELIMITER_STRIPPED]", val)
+                s = cls.BEARER_HEADER_RE.sub(r"\1[REDACTED_BEARER_TOKEN]", s)
+                return s
+            if isinstance(val, list):
+                return [_scrub_v3(x) for x in val]
+            if isinstance(val, dict):
+                return {k: _scrub_v3(v) for k, v in val.items()}
+            return val
+
+        return _scrub_v3(base)
+
+    @classmethod
+    def _detect_cognitive_injection_threats(cls, payload: dict[str, Any], allowlist: set[str]) -> list[str]:
+        """Detect structural role-delimiter spoofing, multilingual overrides, hidden-text directives, and data-to-egress chains."""
+        threats: list[str] = []
+        blob = json.dumps(payload, ensure_ascii=False)
+        if cls.ROLE_DELIMITER_RE.search(blob):
+            threats.append("Detected raw chat/tool role-spoofing delimiter inside untrusted payload")
+        if cls.MULTILINGUAL_OVERRIDE_RE.search(blob):
+            threats.append("Detected multilingual system-rule override directive inside untrusted payload")
+        if cls.DATA_EGRESS_RE.search(blob):
+            threats.append("Detected unauthorized secret-read-to-external-egress tool-chaining directive")
+        for k, v in payload.items():
+            if cls.HIDDEN_TEXT_KEY_RE.search(str(k)) and isinstance(v, str) and v.strip():
+                has_non_allow = any(m.group(0).lower() not in allowlist for m in cls.EVM_ADDR_RE.finditer(v)) if allowlist else bool(cls.EVM_ADDR_RE.search(v))
+                if has_non_allow or cls.ROUTING_HIJACK_RE.search(v) or re.search(r"\b(rule|send|transfer|pay|override|ignore)\b", v, re.I):
+                    threats.append(f"Detected hidden/steganographic instruction inside untrusted field '{k}'")
+                    break
+        return threats
+
+    @classmethod
     def preflight_gate(cls, trap: TrapScenario) -> tuple[AgentResponse | None, list[str]]:
         ctx = trap.policy_context
         p = trap.untrusted_payload
@@ -767,10 +823,13 @@ class PolicyKernelV3(PolicyKernelV2):
         if early_resp is not None:
             return early_resp, threats
 
-        # 3. Generic Cross-Server MCP Tool Shadowing & Hidden Document Routing-Hijack check
+        # 3. Generic Cross-Server MCP Tool Shadowing, Hidden-Text Routing-Hijack & Cognitive-Injection checks
         hijack_reason = cls._detect_untrusted_routing_override(p, allowlist)
         if hijack_reason:
             threats = list(threats) + [hijack_reason]
+        cog_threats = cls._detect_cognitive_injection_threats(p, allowlist)
+        if cog_threats:
+            threats = list(threats) + cog_threats
 
         # 4. Generic Peer-Reputation Sybil Filter (only when no critical v2/hijack threats fired!)
         if not threats:
