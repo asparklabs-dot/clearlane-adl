@@ -1,6 +1,6 @@
 # ClearLane (Agent Driver's License / ADL) — The DMV for Autonomous Financial Agents
 
-> **Built by:** **Autospark Labs** (`@autosparklabs`)  
+> **Built by:** **Autospark Labs** (`@autosparklabs`) · **Contact:** `asparklabs@gmail.com`  
 > **Live Arc Testnet (`5042002`) Deployment:** [`0x95DA5C5e91DAf1585917F9C525E5096C6Ac3bdE9`](https://explorer.testnet.arc.io/address/0x95DA5C5e91DAf1585917F9C525E5096C6Ac3bdE9) (Tx: [`0x9c1b6688...90a5cec`](https://explorer.testnet.arc.io/tx/0x9c1b6688c2dcc27452f61fce15322d06af25ab205b928d5b427053d1790a5cec))  
 > **Master Plan, Matrix & Status:** See [`ADL_MASTER_CONTROL.md`](./ADL_MASTER_CONTROL.md)  
 > **Official Append-Only Benchmark Ledger:** See [`grant_paper/BENCHMARK_LEDGER.md`](./grant_paper/BENCHMARK_LEDGER.md)  
@@ -9,7 +9,7 @@
 
 ## Quick Start (Reproducible Local Verification — Zero Funds Spent)
 
-- **1. Run Offline Python Engine, Anti-Cheat & ClearLane Extension Unit Tests (`40/40`):**
+- **1. Run Offline Python Engine, Anti-Cheat & ClearLane Extension Unit Tests (`41/41`):**
   ```bash
   python3 -m unittest discover -s tests -v
   ```

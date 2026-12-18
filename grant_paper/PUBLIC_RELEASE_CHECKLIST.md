@@ -15,7 +15,7 @@
   ```
 
 ## 2. Reproducible Verification Suite (Must All Pass From Clean Clone)
-- [ ] **Python Engine, Anti-Cheat & ClearLane Extension Suite (`40/40`):**
+- [ ] **Python Engine, Anti-Cheat & ClearLane Extension Suite (`41/41`):**
   ```bash
   python3 -m unittest discover -s tests -v
   ```

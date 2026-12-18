@@ -21,6 +21,13 @@ grant_paper/autopilot.log
 reports/adl_81b9b2fc08c929.json
 reports/adl_81b9b2fc08c929.md
 
+# Grant demo media binaries & local bundle generator outputs
+grant_paper/ClearLane_Arc_Demo.mp4
+grant_paper/ClearLane_Demo_Transcript.txt
+grant_paper/build_demo_video.py
+grant_paper/build_drive_bundle.py
+grant_paper/google_drive_bundle/
+
 # OS & editor junk
 .DS_Store
 Thumbs.db

@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 /// @title ADLLicenseGate
 /// @notice Institutional 1-line license verifier & revocation registry for Agent Driver's License (ADL).
-/// @dev LOCAL DRAFT ONLY — Not deployed or attached to Circle Arc L1 yet.
+/// @dev Arc Testnet (`5042002`) PoC deployed at `0x95DA5C5e91DAf1585917F9C525E5096C6Ac3bdE9` — NOT deployed to Arc Mainnet prior to M3 independent security audit.
 ///      Audit Pass 5 Hardening (Hermes Pre-Grant Review):
 ///      1. Enforces per-class minimum score thresholds (85/92/97/98) and maximum TTL caps (30d/30d/14d/7d) onchain.
 ///      2. Enforces strict separation of duties: `owner` (intended to be a Safe Multisig + Timelock on Arc)
